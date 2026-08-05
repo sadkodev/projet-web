@@ -1,0 +1,78 @@
+.charter-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.charter-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.charter-header > div,
+.charter-header aside {
+  padding: clamp(1.4rem, 4vw, 3rem);
+  border: 1px solid var(--app-border);
+  border-radius: 22px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.charter-header h1 {
+  margin: 0.3rem 0 0;
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
+  letter-spacing: -0.045em;
+}
+
+.charter-header p {
+  max-width: 820px;
+  color: var(--app-muted);
+  line-height: 1.65;
+}
+
+.charter-header aside {
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  justify-items: start;
+}
+
+.charter-header aside button,
+.charter-header aside a {
+  border-radius: 999px;
+}
+
+.charter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.section-number {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--app-on-primary);
+  background: var(--app-primary);
+  font-weight: 900;
+}
+
+.final-note {
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .charter-header,
+  .charter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.acceptance-required {
+  margin-bottom: 1rem;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--app-amber) 38%, var(--app-border));
+}

@@ -1,0 +1,132 @@
+.project-editor-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.back-link {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  width: fit-content;
+  color: var(--app-primary-strong);
+  font-weight: 800;
+}
+
+.editor-warning {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--app-rose) 28%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--app-rose) 8%, var(--app-surface));
+}
+
+.editor-warning p,
+.editor-warning strong {
+  margin: 0;
+}
+
+.editor-warning p {
+  margin-top: 0.25rem;
+  color: var(--app-muted);
+}
+
+.project-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.editor-section {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.32fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.section-copy h2,
+.section-copy p {
+  margin: 0;
+}
+
+.section-copy h2 {
+  margin-top: 0.25rem;
+}
+
+.section-copy p:last-child {
+  margin-top: 0.55rem;
+  color: var(--app-muted);
+  line-height: 1.55;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.compact-grid {
+  align-items: center;
+}
+
+.editor-actions {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.85rem;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--app-surface) 92%, transparent);
+  box-shadow: var(--app-shadow-strong);
+  backdrop-filter: blur(16px);
+}
+
+.editor-actions button,
+.editor-actions a {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.archive-button {
+  color: var(--app-rose);
+}
+
+.editor-feedback {
+  justify-self: end;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--app-green);
+  box-shadow: var(--app-shadow-strong);
+  font-weight: 800;
+}
+
+@media (max-width: 800px) {
+  .editor-section,
+  .form-grid,
+  .editor-warning {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .editor-actions span {
+    display: none;
+  }
+}

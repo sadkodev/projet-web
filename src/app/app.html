@@ -1,0 +1,98 @@
+<mat-sidenav-container class="shell-container">
+  <mat-sidenav
+    #drawer
+    class="shell-sidenav"
+    [mode]="drawerMode()"
+    [opened]="drawerOpened()"
+    [fixedInViewport]="isCompact()"
+  >
+    <div class="drawer-brand">
+      <a class="brand" routerLink="/" aria-label="Retour à l’accueil">
+        <span class="brand-mark" aria-hidden="true">D<span>Q</span></span>
+        <span>
+          <strong>Développeur Québec</strong>
+          <small>Construire ensemble</small>
+        </span>
+      </a>
+
+      <p>Une communauté pour présenter nos expertises, lancer des projets et former des équipes.</p>
+    </div>
+
+    <mat-nav-list class="shell-nav" aria-label="Navigation principale">
+      @for (item of navItems; track item.path) {
+        @if ((!item.adminOnly || auth.isAdmin()) && (!item.signedInOnly || auth.isSignedIn())) {
+          <a
+            mat-list-item
+            class="nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.exact === true }"
+            (click)="onNavClick(drawer)"
+          >
+            <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      }
+    </mat-nav-list>
+
+    <mat-divider />
+
+    <div class="drawer-footer">
+      <a mat-flat-button class="join-button" [routerLink]="auth.isSignedIn() ? '/mon-espace' : '/connexion'">
+        <mat-icon>{{ auth.isSignedIn() ? 'person' : 'login' }}</mat-icon>
+        {{ auth.isSignedIn() ? 'Mon espace' : 'Rejoindre' }}
+      </a>
+
+      <button
+        type="button"
+        mat-stroked-button
+        class="theme-button"
+        [matTooltip]="theme.label()"
+        (click)="theme.toggleTheme()"
+      >
+        <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        {{ theme.label() }}
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <mat-toolbar class="shell-toolbar">
+      <button
+        type="button"
+        mat-icon-button
+        class="menu-button"
+        (click)="drawer.toggle()"
+        aria-label="Ouvrir la navigation"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <div class="toolbar-copy">
+        <strong>Développeur Québec</strong>
+        <span>Projets, entraide et collaborations technologiques</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <a mat-button [routerLink]="auth.isSignedIn() ? '/mon-espace' : '/connexion'">
+          <mat-icon>{{ auth.isSignedIn() ? 'account_circle' : 'login' }}</mat-icon>
+          <span class="toolbar-account">{{ auth.isSignedIn() ? auth.accountLabel() : 'Connexion' }}</span>
+        </a>
+        <button
+          type="button"
+          mat-icon-button
+          [matTooltip]="theme.label()"
+          (click)="theme.toggleTheme()"
+          aria-label="Changer le thème"
+        >
+          <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      </div>
+    </mat-toolbar>
+
+    <main class="shell-main">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

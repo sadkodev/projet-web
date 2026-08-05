@@ -1,0 +1,268 @@
+<section class="page-band page-section member-space-page">
+  <header class="member-space-header">
+    <div>
+      <p class="eyebrow">Espace membre</p>
+      <h1>Mon espace</h1>
+      <p>Suivez vos propositions, vos candidatures et les équipes auxquelles vous participez.</p>
+    </div>
+    <div class="header-actions">
+      <app-status-pill
+        [label]="community.hasAcceptedCharter() ? 'Charte acceptée' : 'Charte à accepter'"
+        [tone]="community.hasAcceptedCharter() ? 'good' : 'warning'"
+      />
+      <button mat-stroked-button type="button" [disabled]="community.loading()" (click)="refresh()">
+        <mat-icon>refresh</mat-icon>
+        {{ community.loading() ? 'Actualisation…' : 'Actualiser' }}
+      </button>
+    </div>
+  </header>
+
+  @if (!community.hasAcceptedCharter()) {
+    <div class="charter-callout">
+      <mat-icon>gavel</mat-icon>
+      <div>
+        <strong>Acceptez la charte pour participer</strong>
+        <p>La création d’une proposition et l’envoi d’une candidature sont bloqués jusque-là.</p>
+      </div>
+      <a mat-flat-button routerLink="/charte">Lire et accepter</a>
+    </div>
+  }
+
+  @if (community.saveMessage()) {
+    <p class="member-message">{{ community.saveMessage() }}</p>
+  }
+
+  <section class="stats-grid member-stats" aria-label="Résumé de votre activité">
+    <article class="stat-card">
+      <strong>{{ proposals().length }}</strong>
+      <span>proposition(s)</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ requests().length }}</strong>
+      <span>candidature(s)</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ projects().length }}</strong>
+      <span>projet(s) et équipe(s)</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ activities().length }}</strong>
+      <span>élément(s) à surveiller</span>
+    </article>
+  </section>
+
+  <section class="member-section">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Profil</p>
+        <h2>Ma présentation</h2>
+        <p>Les membres utilisent ces informations pour comprendre votre expertise et vos disponibilités.</p>
+      </div>
+      <a mat-stroked-button routerLink="/profil"><mat-icon>edit</mat-icon> Modifier mon profil</a>
+    </div>
+
+    @if (profile(); as member) {
+      <article class="content-card profile-summary">
+        <div class="member-avatar">{{ member.displayName.charAt(0) }}</div>
+        <div>
+          <h3>{{ member.displayName }}</h3>
+          <p>{{ member.headline || 'Titre professionnel à compléter' }}</p>
+          <span>{{ member.region }} · {{ member.availability }}</span>
+        </div>
+        <app-status-pill
+          [label]="member.isVisible ? 'Profil public' : 'Profil masqué'"
+          [tone]="member.isVisible ? 'good' : 'neutral'"
+        />
+      </article>
+    } @else {
+      <div class="empty-state action-empty">
+        <div>
+          <h3>Votre profil n’est pas encore rempli</h3>
+          <p>Ajoutez votre nom public, vos compétences et votre disponibilité.</p>
+        </div>
+        <a mat-flat-button routerLink="/profil">Créer mon profil</a>
+      </div>
+    }
+  </section>
+
+  <section class="member-section">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Suivi</p>
+        <h2>À surveiller</h2>
+        <p>Les décisions et changements récents qui demandent votre attention.</p>
+      </div>
+    </div>
+
+    <div class="activity-list">
+      @for (activity of activities(); track activity.id) {
+        <article class="activity-item">
+          <mat-icon [class.good]="activity.tone === 'good'" [class.warning]="activity.tone === 'warning'" [class.danger]="activity.tone === 'danger'">
+            {{ activity.icon }}
+          </mat-icon>
+          <div>
+            <strong>{{ activity.title }}</strong>
+            <p>{{ activity.detail }}</p>
+            <small>{{ activity.date | date: 'd MMM y, HH:mm' }}</small>
+          </div>
+          @if (activity.link) {
+            <a mat-button [routerLink]="activity.link">Ouvrir</a>
+          }
+        </article>
+      } @empty {
+        <div class="empty-state">
+          Aucun changement important à signaler pour le moment.
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="member-section" id="mes-propositions">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Initiatives</p>
+        <h2>Mes propositions</h2>
+        <p>Consultez leur statut et modifiez celles qui n’ont pas encore été acceptées.</p>
+      </div>
+      @if (community.hasAcceptedCharter()) {
+        <a mat-flat-button routerLink="/propositions/nouvelle">
+          <mat-icon>add</mat-icon>
+          Nouvelle proposition
+        </a>
+      }
+    </div>
+
+    <div class="member-card-grid">
+      @for (proposal of proposals(); track proposal.id) {
+        <article class="content-card member-card">
+          <div class="card-topline">
+            <app-status-pill [label]="proposal.status" [tone]="proposalTone(proposal.status)" />
+            <span class="tag">{{ proposal.projectType }}</span>
+          </div>
+          <h3>{{ proposal.title }}</h3>
+          <p>{{ proposal.summary }}</p>
+          <div class="member-card-meta">
+            <span><mat-icon>groups</mat-icon>{{ proposal.interestCount }} intérêt(s)</span>
+            <span><mat-icon>calendar_today</mat-icon>Soumise le {{ proposal.createdAt | date: 'd MMM y' }}</span>
+            <span><mat-icon>update</mat-icon>Mise à jour {{ proposal.updatedAt | date: 'd MMM y' }}</span>
+          </div>
+          <div class="card-actions">
+            @if (community.canEditProposal(proposal)) {
+              <a mat-stroked-button [routerLink]="['/mon-espace/propositions', proposal.id, 'modifier']">
+                <mat-icon>edit</mat-icon>
+                Modifier
+              </a>
+            }
+            @if (convertedProject(proposal); as project) {
+              <a mat-flat-button [routerLink]="['/projets', project.slug]">
+                <mat-icon>rocket_launch</mat-icon>
+                Voir le projet
+              </a>
+            }
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state action-empty full-card">
+          <div>
+            <h3>Aucune proposition</h3>
+            <p>Présentez un problème à résoudre et les compétences que vous recherchez.</p>
+          </div>
+          @if (community.hasAcceptedCharter()) {
+            <a mat-flat-button routerLink="/propositions/nouvelle">Proposer un projet</a>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="member-section" id="mes-candidatures">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Contributions</p>
+        <h2>Mes candidatures</h2>
+        <p>Suivez les rôles proposés et les décisions des administrateurs.</p>
+      </div>
+      <a mat-stroked-button routerLink="/propositions">Voir les propositions ouvertes</a>
+    </div>
+
+    <div class="member-card-grid">
+      @for (request of requests(); track request.id) {
+        <article class="content-card member-card">
+          <div class="card-topline">
+            <app-status-pill [label]="request.status" [tone]="participationTone(request.status)" />
+            <span class="tag">{{ request.availability }}</span>
+          </div>
+          <h3>{{ requestTitle(request) }}</h3>
+          <p><strong>Rôle proposé :</strong> {{ request.desiredRole }}</p>
+          @if (request.message) {
+            <p>{{ request.message }}</p>
+          }
+          <div class="member-card-meta">
+            <span><mat-icon>update</mat-icon>{{ request.updatedAt | date: 'd MMM y' }}</span>
+          </div>
+          <div class="card-actions">
+            @if (projectLink(request.proposalId); as link) {
+              <a mat-stroked-button [routerLink]="link">Voir le projet</a>
+            }
+            @if (request.status === 'en attente') {
+              <button
+                mat-button
+                type="button"
+                class="danger-action"
+                [disabled]="withdrawingId() === request.id"
+                (click)="withdraw(request)"
+              >
+                <mat-icon>undo</mat-icon>
+                {{ withdrawingId() === request.id ? 'Retrait…' : 'Retirer ma candidature' }}
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state full-card">
+          Vous n’avez encore présenté aucune candidature.
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="member-section" id="mes-projets">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Équipes</p>
+        <h2>Mes projets et équipes</h2>
+        <p>Accédez rapidement aux projets auxquels vous êtes officiellement rattaché.</p>
+      </div>
+    </div>
+
+    <div class="member-card-grid">
+      @for (project of projects(); track project.id) {
+        <article class="content-card member-card">
+          <div class="card-topline">
+            <app-status-pill [label]="project.status" tone="info" />
+            <span class="tag">{{ project.type }}</span>
+          </div>
+          <h3>{{ project.name }}</h3>
+          <p>{{ project.summary }}</p>
+          <p class="role-line"><mat-icon>badge</mat-icon>{{ projectRole(project) }}</p>
+          <div class="member-card-meta">
+            <span><mat-icon>group</mat-icon>{{ project.teamSize }} membre(s)</span>
+            <span><mat-icon>update</mat-icon>{{ project.updatedAt | date: 'd MMM y' }}</span>
+          </div>
+          <div class="card-actions">
+            <a mat-flat-button [routerLink]="['/projets', project.slug]">Ouvrir le projet</a>
+            @if (project.repositoryUrl) {
+              <a mat-stroked-button [href]="project.repositoryUrl" target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+            }
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state full-card">
+          Vous n’êtes encore rattaché à aucun projet officiel.
+        </div>
+      }
+    </div>
+  </section>
+</section>

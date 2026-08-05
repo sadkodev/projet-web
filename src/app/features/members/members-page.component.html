@@ -1,0 +1,66 @@
+<section class="page-band page-section">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Répertoire</p>
+      <h1>Les membres</h1>
+      <p>Découvrez les expertises, les technologies et les disponibilités de la communauté.</p>
+    </div>
+    <mat-form-field appearance="outline" class="member-search">
+      <mat-label>Rechercher</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [value]="search()" (input)="updateSearch($any($event.target).value)" />
+    </mat-form-field>
+  </div>
+
+  <div class="card-grid">
+    @for (member of filteredMembers(); track member.id) {
+      <article class="content-card member-card">
+        <div class="member-heading">
+          <div class="avatar">{{ member.displayName.charAt(0) }}</div>
+          <div>
+            <h2>{{ member.displayName }}</h2>
+            <p>{{ member.headline }}</p>
+          </div>
+        </div>
+        <div class="meta-row"><mat-icon>location_on</mat-icon>{{ member.region }}</div>
+        <app-status-pill
+          [label]="member.availability"
+          [tone]="availabilityTone(member.availability)"
+        />
+        <p>{{ member.bio }}</p>
+        <div>
+          <strong>Compétences</strong>
+          <div class="chip-row">
+            @for (skill of member.skills; track skill) { <span class="tag">{{ skill }}</span> }
+          </div>
+        </div>
+        <div>
+          <strong>Technologies</strong>
+          <div class="chip-row">
+            @for (technology of member.technologies; track technology) {
+              <span class="tag">{{ technology }}</span>
+            }
+          </div>
+        </div>
+        <div class="member-actions">
+          <a mat-stroked-button [routerLink]="['/membres', member.id]">Voir le profil</a>
+        </div>
+        @if (member.linkedinUrl || member.githubUrl || member.websiteUrl) {
+          <div class="member-links">
+            @if (member.linkedinUrl) {
+              <a [href]="member.linkedinUrl" target="_blank" rel="noreferrer">LinkedIn</a>
+            }
+            @if (member.githubUrl) {
+              <a [href]="member.githubUrl" target="_blank" rel="noreferrer">GitHub</a>
+            }
+            @if (member.websiteUrl) {
+              <a [href]="member.websiteUrl" target="_blank" rel="noreferrer">Site web</a>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="empty-state">Aucun membre ne correspond à cette recherche.</p>
+    }
+  </div>
+</section>

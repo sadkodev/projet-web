@@ -1,0 +1,117 @@
+<section class="page-band page-section participation-page">
+  <a class="back-link" routerLink="/propositions">
+    <mat-icon>arrow_back</mat-icon>
+    Retour aux propositions
+  </a>
+
+  @if (proposal(); as item) {
+    <div class="participation-layout">
+      <div class="participation-summary">
+        <p class="eyebrow">Rejoindre une initiative</p>
+        <h1>{{ item.title }}</h1>
+        <p class="lead">{{ item.summary }}</p>
+        <div class="content-card proposal-context">
+          <strong>Compétences recherchées</strong>
+          <div class="chip-row">
+            @for (skill of item.skillsNeeded; track skill) {
+              <span class="tag">{{ skill }}</span>
+            } @empty {
+              <span>Aucun rôle précis n’est encore défini.</span>
+            }
+          </div>
+          <strong>Technologies envisagées</strong>
+          <div class="chip-row">
+            @for (technology of item.technologies; track technology) {
+              <span class="tag">{{ technology }}</span>
+            } @empty {
+              <span>À déterminer avec l’équipe.</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (!auth.isSignedIn()) {
+        <article class="content-card participation-state">
+          <mat-icon>login</mat-icon>
+          <h2>Connexion requise</h2>
+          <p>Une candidature doit être liée à un membre pour éviter les doublons et permettre le suivi.</p>
+          <a mat-flat-button routerLink="/connexion">Se connecter</a>
+        </article>
+      } @else if (existingRequest(); as request) {
+        <article class="content-card participation-state">
+          <mat-icon>task_alt</mat-icon>
+          <h2>Candidature enregistrée</h2>
+          <app-status-pill [label]="request.status" tone="info" />
+          <p><strong>Contribution proposée :</strong> {{ request.desiredRole }}</p>
+          @if (request.message) {
+            <p>{{ request.message }}</p>
+          }
+          <a mat-stroked-button routerLink="/mon-espace">Voir mon espace</a>
+        </article>
+      } @else if (sent()) {
+        <article class="content-card participation-state">
+          <mat-icon>mark_email_read</mat-icon>
+          <h2>Candidature envoyée</h2>
+          <p>Les administrateurs pourront maintenant l’examiner et vous attribuer un rôle.</p>
+          <a mat-flat-button routerLink="/mon-espace">Voir mon espace</a>
+        </article>
+      } @else {
+        <form class="content-card form-grid" (submit)="$event.preventDefault(); submit()">
+          <div class="full">
+            <p class="eyebrow">Votre contribution</p>
+            <h2>Présenter votre intérêt</h2>
+            <p>Indiquez concrètement ce que vous aimeriez faire dans ce projet.</p>
+          </div>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Rôle ou contribution souhaitée</mat-label>
+            <input
+              matInput
+              placeholder="Développement front-end, architecture, UX…"
+              [value]="desiredRole()"
+              (input)="setText('desiredRole', $any($event.target).value)"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Disponibilité</mat-label>
+            <mat-select [value]="availability()" (selectionChange)="setAvailability($event.value)">
+              <mat-option value="disponible">Disponible</mat-option>
+              <mat-option value="occasionnel">Occasionnellement</mat-option>
+              <mat-option value="indisponible">À discuter</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Message aux responsables</mat-label>
+            <textarea
+              matInput
+              rows="5"
+              placeholder="Expérience pertinente, motivation ou contraintes…"
+              [value]="message()"
+              (input)="setText('message', $any($event.target).value)"
+            ></textarea>
+          </mat-form-field>
+
+          @if (error()) {
+            <p class="form-error full">{{ error() }}</p>
+          }
+
+          <div class="form-actions full">
+            <a mat-button routerLink="/propositions">Annuler</a>
+            <button mat-flat-button type="submit" [disabled]="saving()">
+              <mat-icon>send</mat-icon>
+              {{ saving() ? 'Envoi…' : 'Envoyer ma candidature' }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h1>Proposition introuvable</h1>
+      <p>Cette proposition n’existe pas ou n’est plus disponible.</p>
+      <a mat-button routerLink="/propositions">Retour aux propositions</a>
+    </div>
+  }
+</section>

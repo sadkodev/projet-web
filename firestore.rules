@@ -1,0 +1,207 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'malric.philippe@gmail.com',
+          'roberge.technologies@outlook.com',
+          'sadkodev@duck.com'
+        ];
+    }
+
+    function hasAcceptedCurrentCharter() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/charterAcceptances/$(request.auth.uid))
+        && get(/databases/$(database)/documents/charterAcceptances/$(request.auth.uid)).data.version == '1.0';
+    }
+
+    function isPublicProposal() {
+      return resource.data.status in [
+        'acceptée',
+        'recrutement',
+        'équipe en formation',
+        'prête à démarrer'
+      ];
+    }
+
+    function validMember() {
+      return request.resource.data.keys().hasOnly([
+        'displayName', 'headline', 'region', 'bio', 'skills', 'technologies',
+        'availability', 'githubUrl', 'linkedinUrl', 'websiteUrl', 'projectIds',
+        'isVisible', 'updatedAt'
+      ])
+      && request.resource.data.displayName is string
+      && request.resource.data.headline is string
+      && request.resource.data.region is string
+      && request.resource.data.bio is string
+      && request.resource.data.skills is list
+      && request.resource.data.technologies is list
+      && request.resource.data.availability in ['disponible', 'occasionnel', 'indisponible']
+      && request.resource.data.githubUrl is string
+      && request.resource.data.linkedinUrl is string
+      && request.resource.data.websiteUrl is string
+      && request.resource.data.projectIds is list
+      && request.resource.data.isVisible is bool
+      && request.resource.data.updatedAt is string;
+    }
+
+    function validProposal() {
+      return request.resource.data.keys().hasOnly([
+        'title', 'summary', 'problem', 'audience', 'projectType', 'technologies',
+        'skillsNeeded', 'authorId', 'authorName', 'status', 'interestCount',
+        'createdAt', 'updatedAt'
+      ])
+      && request.resource.data.title is string
+      && request.resource.data.summary is string
+      && request.resource.data.problem is string
+      && request.resource.data.audience is string
+      && request.resource.data.projectType in ['communautaire', 'personnel', 'commercial', 'libre']
+      && request.resource.data.technologies is list
+      && request.resource.data.skillsNeeded is list
+      && request.resource.data.authorId is string
+      && request.resource.data.authorName is string
+      && request.resource.data.status in [
+        'brouillon', 'soumise', 'à analyser', 'informations demandées', 'acceptée',
+        'recrutement', 'équipe en formation', 'prête à démarrer',
+        'convertie en projet', 'refusée', 'archivée'
+      ]
+      && request.resource.data.interestCount is int
+      && request.resource.data.createdAt is string
+      && request.resource.data.updatedAt is string;
+    }
+
+    function validParticipation(proposalId, userId) {
+      return request.resource.data.keys().hasOnly([
+        'id', 'proposalId', 'proposalTitle', 'userId', 'memberName', 'desiredRole', 'message',
+        'availability', 'status', 'createdAt', 'updatedAt'
+      ])
+      && request.resource.data.id == proposalId + '_' + userId
+      && request.resource.data.proposalId == proposalId
+      && (!('proposalTitle' in request.resource.data) || request.resource.data.proposalTitle is string)
+      && request.resource.data.userId == userId
+      && request.resource.data.memberName is string
+      && request.resource.data.desiredRole is string
+      && request.resource.data.message is string
+      && request.resource.data.availability in ['disponible', 'occasionnel', 'indisponible']
+      && request.resource.data.status in ['en attente', 'acceptée', 'refusée', 'retirée']
+      && request.resource.data.createdAt is string
+      && request.resource.data.updatedAt is string;
+    }
+
+    function validHomepage() {
+      return request.resource.data.keys().hasOnly([
+        'title', 'subtitle', 'intro', 'primaryCtaLabel', 'primaryCtaUrl',
+        'secondaryCtaLabel', 'secondaryCtaUrl', 'featuredProjectIds', 'updatedAt'
+      ])
+      && request.resource.data.title is string
+      && request.resource.data.subtitle is string
+      && request.resource.data.intro is string
+      && request.resource.data.primaryCtaLabel is string
+      && request.resource.data.primaryCtaUrl is string
+      && request.resource.data.secondaryCtaLabel is string
+      && request.resource.data.secondaryCtaUrl is string
+      && request.resource.data.featuredProjectIds is list
+      && request.resource.data.updatedAt is string;
+    }
+
+    match /members/{memberId} {
+      allow read: if resource.data.isVisible == true || isOwner(memberId) || isAdmin();
+      allow create, update: if (isOwner(memberId) || isAdmin()) && validMember();
+      allow delete: if isOwner(memberId) || isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if resource.data.status != 'archivé' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /projectProposals/{proposalId} {
+      allow read: if isPublicProposal() || isOwner(resource.data.authorId) || isAdmin();
+      allow create: if hasAcceptedCurrentCharter()
+        && request.resource.data.authorId == request.auth.uid
+        && validProposal();
+      allow update: if validProposal() && (
+        isAdmin()
+        || (hasAcceptedCurrentCharter()
+          && resource.data.authorId == request.auth.uid
+          && resource.data.status in ['brouillon', 'soumise', 'à analyser', 'informations demandées']
+          && request.resource.data.authorId == resource.data.authorId
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.interestCount == resource.data.interestCount
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title', 'summary', 'problem', 'audience', 'projectType',
+            'technologies', 'skillsNeeded', 'authorName', 'updatedAt'
+          ]))
+      );
+      allow delete: if isAdmin() || resource.data.authorId == request.auth.uid;
+
+      match /interests/{userId} {
+        allow read: if isAdmin()
+          || (signedIn() && resource.data.userId == request.auth.uid);
+        allow create: if isOwner(userId)
+          && hasAcceptedCurrentCharter()
+          && request.resource.data.status == 'en attente'
+          && validParticipation(proposalId, userId);
+        allow update: if validParticipation(proposalId, userId) && (
+          isAdmin()
+          || (isOwner(userId)
+            && resource.data.status == 'en attente'
+            && request.resource.data.status == 'retirée'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'updatedAt'
+            ]))
+          || (isOwner(userId)
+            && hasAcceptedCurrentCharter()
+            && resource.data.status == 'retirée'
+            && request.resource.data.status == 'en attente'
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'proposalTitle', 'memberName', 'desiredRole', 'message',
+              'availability', 'status', 'updatedAt'
+            ]))
+        );
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    match /{path=**}/interests/{interestId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    match /platformFeatures/{featureId} {
+      allow read: if resource.data.isPublic == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /homepage/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() && validHomepage();
+    }
+
+    match /charterAcceptances/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['userId', 'version', 'acceptedAt'])
+        && request.resource.data.userId == userId
+        && request.resource.data.version == '1.0'
+        && request.resource.data.acceptedAt is string;
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

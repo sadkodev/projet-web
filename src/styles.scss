@@ -1,0 +1,393 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: Roboto,
+      density: -1,
+    )
+  );
+}
+
+:root {
+  color-scheme: light;
+  --app-bg: #f1f6fa;
+  --app-surface: #ffffff;
+  --app-surface-soft: #f6f9fc;
+  --app-text: #10243a;
+  --app-muted: #5e7184;
+  --app-primary: #116fb3;
+  --app-primary-strong: #084f84;
+  --app-on-primary: #ffffff;
+  --app-teal: #087d88;
+  --app-amber: #a85a08;
+  --app-rose: #b42348;
+  --app-green: #087a55;
+  --app-border: rgba(16, 36, 58, 0.12);
+  --app-border-strong: rgba(17, 111, 179, 0.32);
+  --app-shadow: 0 14px 36px rgba(26, 57, 83, 0.08);
+  --app-shadow-strong: 0 24px 58px rgba(26, 57, 83, 0.15);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #07131f;
+  --app-surface: #0f2234;
+  --app-surface-soft: #132a3f;
+  --app-text: #edf7ff;
+  --app-muted: #a9bdcf;
+  --app-primary: #7fc8ff;
+  --app-primary-strong: #d9efff;
+  --app-on-primary: #06131f;
+  --app-teal: #67d9dd;
+  --app-amber: #fbbf5b;
+  --app-rose: #ff8fa8;
+  --app-green: #67d5a6;
+  --app-border: rgba(226, 240, 252, 0.14);
+  --app-border-strong: rgba(127, 200, 255, 0.42);
+  --app-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+  --app-shadow-strong: 0 28px 66px rgba(0, 0, 0, 0.38);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--app-primary) 11%, transparent), transparent 25rem),
+    linear-gradient(180deg, color-mix(in srgb, var(--app-surface) 58%, var(--app-bg)), var(--app-bg) 30rem),
+    var(--app-bg);
+  color: var(--app-text);
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.material-symbols-rounded,
+mat-icon {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'liga';
+}
+
+.page-band {
+  width: min(1220px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.page-section {
+  padding: clamp(1.25rem, 3vw, 2.5rem) 0;
+}
+
+.page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.2rem;
+}
+
+.page-heading h1,
+.page-heading h2,
+.hero-copy h1 {
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+
+.page-heading p,
+.hero-copy p {
+  margin: 0.45rem 0 0;
+  color: var(--app-muted);
+  line-height: 1.65;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  min-height: 440px;
+  padding: clamp(2rem, 6vw, 5rem);
+  border: 1px solid var(--app-border);
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--app-surface) 92%, transparent), color-mix(in srgb, var(--app-primary) 10%, var(--app-surface))),
+    var(--app-surface);
+  box-shadow: var(--app-shadow-strong);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -8rem;
+  bottom: -10rem;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-primary) 15%, transparent);
+  filter: blur(2px);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-copy h1 {
+  max-width: 780px;
+  font-size: clamp(2.35rem, 6vw, 5.25rem);
+  line-height: 0.98;
+}
+
+.hero-copy .lead {
+  max-width: 720px;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+}
+
+.hero-actions,
+.card-actions,
+.inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.hero-actions a,
+.card-actions a,
+.card-actions button,
+.inline-actions a,
+.inline-actions button {
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.hero-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.hero-stat,
+.stat-card {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--app-surface) 88%, transparent);
+}
+
+.hero-stat strong,
+.stat-card strong {
+  font-size: 1.8rem;
+  letter-spacing: -0.04em;
+}
+
+.hero-stat span,
+.stat-card span {
+  color: var(--app-muted);
+}
+
+.stats-grid,
+.card-grid,
+.three-grid,
+.two-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.card-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.three-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.two-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.content-card {
+  display: grid;
+  gap: 0.9rem;
+  min-height: 100%;
+  padding: 1.15rem;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--app-surface) 95%, transparent);
+  box-shadow: var(--app-shadow);
+}
+
+.content-card h2,
+.content-card h3,
+.content-card p {
+  margin: 0;
+}
+
+.content-card p {
+  color: var(--app-muted);
+  line-height: 1.55;
+}
+
+.card-topline,
+.meta-row,
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.meta-row {
+  color: var(--app-muted);
+  font-size: 0.88rem;
+}
+
+.meta-row mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 20%, var(--app-border));
+  border-radius: 999px;
+  color: var(--app-primary-strong);
+  background: color-mix(in srgb, var(--app-primary) 8%, var(--app-surface));
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--app-primary);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.empty-state,
+.info-banner {
+  padding: 1rem 1.1rem;
+  border: 1px dashed var(--app-border-strong);
+  border-radius: 16px;
+  color: var(--app-muted);
+  background: color-mix(in srgb, var(--app-primary) 5%, var(--app-surface));
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.mat-mdc-card {
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--app-surface) 96%, transparent);
+  box-shadow: var(--app-shadow);
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-mdc-button-base {
+  letter-spacing: 0;
+}
+
+@media (max-width: 980px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid,
+  .card-grid,
+  .three-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .page-band {
+    width: min(100% - 1rem, 1180px);
+  }
+
+  .page-heading {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .hero {
+    min-height: 0;
+    padding: 1.35rem;
+    border-radius: 18px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2.15rem, 13vw, 3.5rem);
+  }
+
+  .stats-grid,
+  .card-grid,
+  .three-grid,
+  .two-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

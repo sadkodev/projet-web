@@ -1,0 +1,48 @@
+.roadmap-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.roadmap-item {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.35fr);
+  align-items: center;
+}
+
+.roadmap-copy {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.roadmap-progress {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.roadmap-progress strong {
+  justify-self: end;
+  font-size: 1.4rem;
+}
+
+.progress-track {
+  overflow: hidden;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-primary) 10%, var(--app-surface-soft));
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--app-primary), var(--app-teal));
+}
+
+@media (max-width: 680px) {
+  .roadmap-item {
+    grid-template-columns: 1fr;
+  }
+
+  .roadmap-progress strong {
+    justify-self: start;
+  }
+}

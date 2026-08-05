@@ -1,0 +1,240 @@
+.member-space-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.member-space-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: end;
+}
+
+.member-space-header h1 {
+  margin: 0.3rem 0 0;
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  letter-spacing: -0.05em;
+}
+
+.member-space-header p {
+  max-width: 760px;
+  color: var(--app-muted);
+  line-height: 1.6;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.header-actions button,
+.page-heading a {
+  border-radius: 999px;
+}
+
+.charter-callout,
+.action-empty {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--app-amber) 35%, var(--app-border));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--app-amber) 8%, var(--app-surface));
+}
+
+.charter-callout > mat-icon {
+  width: 38px;
+  height: 38px;
+  color: var(--app-amber);
+  font-size: 38px;
+}
+
+.charter-callout p,
+.action-empty p {
+  margin: 0.25rem 0 0;
+  color: var(--app-muted);
+}
+
+.charter-callout a,
+.action-empty a {
+  border-radius: 999px;
+}
+
+.member-message {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  color: var(--app-primary-strong);
+  background: color-mix(in srgb, var(--app-primary) 9%, var(--app-surface));
+  font-weight: 700;
+}
+
+.member-section {
+  display: grid;
+  gap: 0.9rem;
+  scroll-margin-top: 90px;
+}
+
+.member-section .page-heading {
+  margin-bottom: 0;
+}
+
+.profile-summary {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.member-avatar {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border-radius: 18px;
+  color: var(--app-on-primary);
+  background: linear-gradient(135deg, var(--app-primary), var(--app-teal));
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.profile-summary span {
+  color: var(--app-muted);
+  font-size: 0.9rem;
+}
+
+.activity-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.activity-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  background: var(--app-surface);
+}
+
+.activity-item > mat-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--app-primary);
+  background: color-mix(in srgb, var(--app-primary) 10%, var(--app-surface));
+}
+
+.activity-item > mat-icon.good {
+  color: var(--app-green);
+  background: color-mix(in srgb, var(--app-green) 10%, var(--app-surface));
+}
+
+.activity-item > mat-icon.warning {
+  color: var(--app-amber);
+  background: color-mix(in srgb, var(--app-amber) 10%, var(--app-surface));
+}
+
+.activity-item > mat-icon.danger {
+  color: var(--app-rose);
+  background: color-mix(in srgb, var(--app-rose) 10%, var(--app-surface));
+}
+
+.activity-item p,
+.activity-item small {
+  display: block;
+  margin: 0.2rem 0 0;
+  color: var(--app-muted);
+}
+
+.member-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.member-card {
+  align-content: start;
+}
+
+.member-card h3 {
+  font-size: 1.2rem;
+}
+
+.member-card p strong {
+  color: var(--app-text);
+}
+
+.member-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  color: var(--app-muted);
+  font-size: 0.84rem;
+}
+
+.member-card-meta span,
+.role-line {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.member-card-meta mat-icon,
+.role-line mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.role-line {
+  color: var(--app-primary-strong) !important;
+  font-weight: 800;
+}
+
+.danger-action {
+  color: var(--app-rose);
+}
+
+.full-card {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 860px) {
+  .member-space-header,
+  .profile-summary,
+  .charter-callout,
+  .action-empty {
+    grid-template-columns: 1fr;
+  }
+
+  .header-actions {
+    justify-content: flex-start;
+  }
+
+  .member-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .member-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .activity-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .activity-item a {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

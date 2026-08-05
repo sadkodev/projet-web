@@ -1,0 +1,45 @@
+<section class="page-band page-section">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Réalisations</p>
+      <h1>Les projets</h1>
+      <p>Projets communautaires, personnels, libres ou commerciaux présentés clairement.</p>
+    </div>
+    <a mat-flat-button routerLink="/propositions/nouvelle"><mat-icon>add</mat-icon> Proposer un projet</a>
+  </div>
+
+  <mat-button-toggle-group [value]="filter()" aria-label="Filtrer les projets" class="project-filters">
+    <mat-button-toggle value="tous" (click)="setFilter('tous')">Tous</mat-button-toggle>
+    <mat-button-toggle value="recrutement" (click)="setFilter('recrutement')">Recrutement</mat-button-toggle>
+    <mat-button-toggle value="développement" (click)="setFilter('développement')">Développement</mat-button-toggle>
+    <mat-button-toggle value="production" (click)="setFilter('production')">Production</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <div class="card-grid project-grid">
+    @for (project of filteredProjects(); track project.id) {
+      <article class="content-card project-card">
+        <div class="card-topline">
+          <app-status-pill [label]="project.status" [tone]="projectTone(project.status)" />
+          <span class="tag">{{ project.type }}</span>
+        </div>
+        <h2>{{ project.name }}</h2>
+        <p class="summary">{{ project.summary }}</p>
+        <p>{{ project.description }}</p>
+        <div class="chip-row">
+          @for (technology of project.technologies; track technology) {
+            <span class="tag">{{ technology }}</span>
+          }
+        </div>
+        <div class="project-numbers">
+          <span><mat-icon>group</mat-icon>{{ project.teamSize }} membre(s)</span>
+          <span><mat-icon>person_search</mat-icon>{{ project.needs.length }} besoin(s)</span>
+        </div>
+        <div class="card-actions">
+          <a mat-stroked-button [routerLink]="['/projets', project.slug]">Voir le projet</a>
+        </div>
+      </article>
+    } @empty {
+      <p class="empty-state">Aucun projet dans cette catégorie.</p>
+    }
+  </div>
+</section>

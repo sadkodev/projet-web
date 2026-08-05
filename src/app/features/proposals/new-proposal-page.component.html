@@ -1,0 +1,99 @@
+<section class="page-band page-section proposal-form-page">
+  <a class="back-link" [routerLink]="isEditing ? '/mon-espace' : '/propositions'">
+    <mat-icon>arrow_back</mat-icon>
+    {{ isEditing ? 'Retour à mon espace' : 'Retour aux propositions' }}
+  </a>
+
+  @if (isEditing && community.loading() && !proposal()) {
+    <div class="empty-state">
+      <h1>Chargement de la proposition…</h1>
+      <p>Nous récupérons la version enregistrée dans Firestore.</p>
+    </div>
+  } @else if (isEditing && (!proposal() || !editable())) {
+    <div class="empty-state">
+      <h1>Modification impossible</h1>
+      <p>
+        Cette proposition n’existe pas, ne vous appartient pas ou a atteint une étape où seul un
+        administrateur peut la modifier.
+      </p>
+      <a mat-flat-button routerLink="/mon-espace">Retour à mon espace</a>
+    </div>
+  } @else {
+    <div class="form-layout">
+      <div>
+        <p class="eyebrow">{{ isEditing ? 'Mise à jour' : 'Nouvelle idée' }}</p>
+        <h1>{{ isEditing ? 'Modifier ma proposition' : 'Proposer un projet' }}</h1>
+        <p>
+          Décrivez d’abord le problème. Les technologies sont secondaires et pourront changer après
+          l’analyse par la communauté.
+        </p>
+        <div class="info-banner">
+          <strong>Compte utilisé</strong><br />
+          {{ auth.accountLabel() }}
+        </div>
+        @if (proposal(); as item) {
+          <div class="info-banner proposal-status">
+            <strong>Statut actuel</strong><br />
+            <app-status-pill [label]="item.status" tone="info" />
+          </div>
+        }
+      </div>
+
+      <form class="content-card form-grid" (submit)="$event.preventDefault(); submit()">
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Titre du projet</mat-label>
+          <input matInput [value]="title()" (input)="setText('title', $any($event.target).value)" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Résumé en une ou deux phrases</mat-label>
+          <textarea matInput rows="3" [value]="summary()" (input)="setText('summary', $any($event.target).value)"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Quel problème voulez-vous résoudre?</mat-label>
+          <textarea matInput rows="4" [value]="problem()" (input)="setText('problem', $any($event.target).value)"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>À qui s’adresse la solution?</mat-label>
+          <textarea matInput rows="3" [value]="audience()" (input)="setText('audience', $any($event.target).value)"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Type de projet</mat-label>
+          <mat-select [value]="projectType()" (selectionChange)="setProjectType($event.value)">
+            <mat-option value="communautaire">Communautaire</mat-option>
+            <mat-option value="libre">Libre / open source</mat-option>
+            <mat-option value="personnel">Personnel</mat-option>
+            <mat-option value="commercial">Commercial</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Technologies envisagées</mat-label>
+          <input matInput placeholder="Angular, Firebase, Python" [value]="technologies()" (input)="setText('technologies', $any($event.target).value)" />
+          <mat-hint>Séparées par des virgules</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Compétences recherchées</mat-label>
+          <input matInput placeholder="UX, backend, sécurité" [value]="skills()" (input)="setText('skills', $any($event.target).value)" />
+          <mat-hint>Séparées par des virgules</mat-hint>
+        </mat-form-field>
+
+        @if (error()) {
+          <p class="form-error full">{{ error() }}</p>
+        }
+
+        <div class="form-actions full">
+          <a mat-button routerLink="/mon-espace">Annuler</a>
+          <button mat-flat-button type="submit" [disabled]="saving()">
+            <mat-icon>{{ isEditing ? 'save' : 'send' }}</mat-icon>
+            {{ saving() ? 'Enregistrement…' : isEditing ? 'Enregistrer les modifications' : 'Soumettre la proposition' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</section>

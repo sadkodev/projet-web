@@ -1,0 +1,80 @@
+<section class="page-band page-section">
+  @if (project(); as item) {
+    <a class="back-link" routerLink="/projets"><mat-icon>arrow_back</mat-icon> Tous les projets</a>
+    <header class="project-hero">
+      <div>
+        <div class="card-topline">
+          <app-status-pill [label]="item.status" tone="info" />
+          <span class="tag">{{ item.type }}</span>
+        </div>
+        <h1>{{ item.name }}</h1>
+        <p class="lead">{{ item.summary }}</p>
+        <p>{{ item.description }}</p>
+        <div class="hero-actions">
+          <a mat-flat-button routerLink="/propositions"><mat-icon>group_add</mat-icon> Participer</a>
+          @if (item.demoUrl) {
+            <a mat-stroked-button [href]="item.demoUrl" target="_blank" rel="noreferrer">
+              <mat-icon>open_in_new</mat-icon>
+              Voir l’application
+            </a>
+          }
+          @if (item.repositoryUrl) {
+            <a mat-stroked-button [href]="item.repositoryUrl" target="_blank" rel="noreferrer">
+              Dépôt GitHub
+            </a>
+          }
+          @if (community.isAdmin()) {
+            <a mat-button [routerLink]="['/admin/projets', item.id]">
+              <mat-icon>edit</mat-icon>
+              Modifier
+            </a>
+          }
+        </div>
+      </div>
+      <aside>
+        <span>Responsable</span>
+        <strong>{{ lead()?.displayName ?? 'À confirmer' }}</strong>
+        <span>Équipe</span>
+        <strong>{{ item.teamSize }} membre(s)</strong>
+        <span>Mise à jour</span>
+        <strong>{{ item.updatedAt | date: 'd MMMM y' }}</strong>
+      </aside>
+    </header>
+
+    <section class="three-grid detail-grid page-section">
+      <article class="content-card">
+        <h2>Équipe</h2>
+        <div class="team-list">
+          @for (member of team(); track member.id) {
+            <a class="team-member-link" [routerLink]="['/membres', member.id]">
+              <span class="team-avatar">{{ member.displayName.charAt(0) }}</span>
+              <strong>{{ member.displayName }}</strong>
+            </a>
+          } @empty {
+            <p>Aucun membre public attribué.</p>
+          }
+        </div>
+      </article>
+      <article class="content-card">
+        <h2>Technologies</h2>
+        <div class="chip-row">
+          @for (technology of item.technologies; track technology) {
+            <span class="tag">{{ technology }}</span>
+          }
+        </div>
+      </article>
+      <article class="content-card">
+        <h2>Contributions recherchées</h2>
+        <ul>
+          @for (need of item.needs; track need) { <li>{{ need }}</li> }
+        </ul>
+      </article>
+    </section>
+  } @else {
+    <div class="empty-state">
+      <h1>Projet introuvable</h1>
+      <p>Le projet demandé n’existe pas ou n’est plus public.</p>
+      <a mat-button routerLink="/projets">Retour aux projets</a>
+    </div>
+  }
+</section>

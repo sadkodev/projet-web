@@ -1,0 +1,265 @@
+<section class="page-band page-section project-editor-page">
+  <a class="back-link" routerLink="/admin"><mat-icon>arrow_back</mat-icon> Administration</a>
+
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Administration · Projets</p>
+      <h1>{{ isNew ? 'Créer un projet' : 'Modifier le projet' }}</h1>
+      <p>
+        Gérez la présentation publique, le statut, les liens et la composition de l’équipe.
+      </p>
+    </div>
+    <app-status-pill
+      [label]="community.isAdmin() ? 'Accès administrateur' : 'Accès limité'"
+      [tone]="community.isAdmin() ? 'good' : 'danger'"
+    />
+  </div>
+
+  @if (!community.isAdmin()) {
+    <div class="editor-warning">
+      <mat-icon>lock</mat-icon>
+      <div>
+        <strong>Compte administrateur requis</strong>
+        <p>Cette page est en lecture seule avec le compte actuel.</p>
+      </div>
+      <a mat-stroked-button routerLink="/connexion">Se connecter</a>
+    </div>
+  }
+
+  @if (!isNew && !initialized()) {
+    <div class="empty-state">
+      <h2>Chargement du projet…</h2>
+      <p>Le projet sera affiché dès que les données Firestore seront disponibles.</p>
+    </div>
+  } @else {
+    <form class="project-form" (submit)="$event.preventDefault(); save()">
+      <section class="editor-section">
+        <div class="section-copy">
+          <p class="eyebrow">Présentation</p>
+          <h2>Informations publiques</h2>
+          <p>Ces informations apparaissent dans le répertoire et sur la fiche du projet.</p>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Nom du projet</mat-label>
+            <input
+              matInput
+              required
+              [value]="name()"
+              [disabled]="!community.isAdmin()"
+              (input)="setText('name', $any($event.target).value)"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Identifiant d’adresse</mat-label>
+            <input
+              matInput
+              [value]="slug()"
+              [disabled]="!community.isAdmin()"
+              placeholder="généré automatiquement"
+              (input)="setText('slug', $any($event.target).value)"
+            />
+            <mat-hint>Exemple : dev-quebec</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Type</mat-label>
+            <mat-select
+              [value]="type()"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="type.set($event.value)"
+            >
+              @for (option of projectTypes; track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Résumé</mat-label>
+            <textarea
+              matInput
+              required
+              rows="2"
+              [value]="summary()"
+              [disabled]="!community.isAdmin()"
+              (input)="setText('summary', $any($event.target).value)"
+            ></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Description complète</mat-label>
+            <textarea
+              matInput
+              rows="6"
+              [value]="description()"
+              [disabled]="!community.isAdmin()"
+              (input)="setText('description', $any($event.target).value)"
+            ></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Technologies</mat-label>
+            <textarea
+              matInput
+              rows="2"
+              [value]="technologies()"
+              [disabled]="!community.isAdmin()"
+              placeholder="Angular, Firebase, TypeScript"
+              (input)="setText('technologies', $any($event.target).value)"
+            ></textarea>
+            <mat-hint>Séparez les éléments par une virgule ou un retour de ligne.</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full">
+            <mat-label>Contributions recherchées</mat-label>
+            <textarea
+              matInput
+              rows="3"
+              [value]="needs()"
+              [disabled]="!community.isAdmin()"
+              placeholder="UX/UI, Développement front-end, Tests"
+              (input)="setText('needs', $any($event.target).value)"
+            ></textarea>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-copy">
+          <p class="eyebrow">Suivi</p>
+          <h2>Statut et visibilité</h2>
+          <p>Un projet archivé disparaît des pages publiques sans être supprimé.</p>
+        </div>
+
+        <div class="form-grid compact-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Statut</mat-label>
+            <mat-select
+              [value]="status()"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="status.set($event.value)"
+            >
+              @for (option of projectStatuses; track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-slide-toggle
+            [checked]="featured()"
+            [disabled]="!community.isAdmin() || status() === 'archivé'"
+            (change)="featured.set($event.checked)"
+          >
+            Mettre le projet en vedette
+          </mat-slide-toggle>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-copy">
+          <p class="eyebrow">Équipe</p>
+          <h2>Responsable et membres</h2>
+          <p>Le responsable est automatiquement conservé dans l’équipe.</p>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Responsable</mat-label>
+            <mat-select
+              required
+              [value]="leadMemberId()"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="setLead($event.value)"
+            >
+              @for (member of community.members(); track member.id) {
+                <mat-option [value]="member.id">{{ member.displayName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Membres de l’équipe</mat-label>
+            <mat-select
+              multiple
+              [value]="teamMemberIds()"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="setTeam($event.value)"
+            >
+              @for (member of community.members(); track member.id) {
+                <mat-option [value]="member.id">
+                  {{ member.displayName }} · {{ member.region }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-copy">
+          <p class="eyebrow">Liens</p>
+          <h2>Dépôt et application</h2>
+          <p>Les boutons ne sont affichés publiquement que lorsque les adresses sont remplies.</p>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Dépôt GitHub</mat-label>
+            <input
+              matInput
+              type="url"
+              [value]="repositoryUrl()"
+              [disabled]="!community.isAdmin()"
+              placeholder="https://github.com/..."
+              (input)="setText('repositoryUrl', $any($event.target).value)"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Application ou démonstration</mat-label>
+            <input
+              matInput
+              type="url"
+              [value]="demoUrl()"
+              [disabled]="!community.isAdmin()"
+              placeholder="https://..."
+              (input)="setText('demoUrl', $any($event.target).value)"
+            />
+          </mat-form-field>
+        </div>
+      </section>
+
+      <div class="editor-actions">
+        @if (!isNew && status() !== 'archivé') {
+          <button
+            mat-stroked-button
+            class="archive-button"
+            type="button"
+            [disabled]="!community.isAdmin() || saving()"
+            (click)="archive()"
+          >
+            <mat-icon>archive</mat-icon>
+            Archiver
+          </button>
+        }
+        <span></span>
+        <a mat-button routerLink="/admin">Annuler</a>
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="!community.isAdmin() || saving()"
+        >
+          <mat-icon>save</mat-icon>
+          {{ saving() ? 'Enregistrement…' : isNew ? 'Créer le projet' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (community.saveMessage()) {
+    <p class="editor-feedback">{{ community.saveMessage() }}</p>
+  }
+</section>

@@ -1,0 +1,288 @@
+<section class="page-band page-section admin-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h1>Gérer la communauté</h1>
+      <p>Propositions, page d’accueil, feuille de route et état général de la plateforme.</p>
+    </div>
+    <app-status-pill
+      [label]="community.isAdmin() ? 'Accès administrateur' : 'Accès limité'"
+      [tone]="community.isAdmin() ? 'good' : 'danger'"
+    />
+  </div>
+
+  @if (!community.isAdmin()) {
+    <div class="admin-warning">
+      <mat-icon>lock</mat-icon>
+      <div>
+        <strong>Compte administrateur requis</strong>
+        <p>
+          Connectez-vous avec l’un des comptes administrateurs autorisés et vérifiez son adresse
+          courriel.
+        </p>
+      </div>
+      <a mat-stroked-button routerLink="/connexion">Changer de compte</a>
+    </div>
+  }
+
+  @if (community.isAdmin()) {
+  <section class="stats-grid admin-stats">
+    <div class="stat-card"><strong>{{ community.stats().members }}</strong><span>Membres publics</span></div>
+    <div class="stat-card"><strong>{{ community.stats().activeProjects }}</strong><span>Projets actifs</span></div>
+    <div class="stat-card"><strong>{{ community.stats().openProposals }}</strong><span>Propositions ouvertes</span></div>
+    <div class="stat-card"><strong>{{ community.dataSource() === 'firestore' ? 'Cloud' : community.dataSource() === 'demo' ? 'Démo' : 'Indisponible' }}</strong><span>Source des données</span></div>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-heading">
+      <div><p class="eyebrow">Accès</p><h2>Administrateurs autorisés</h2></div>
+      <span>{{ adminAccounts.length }} compte(s)</span>
+    </div>
+
+    <div class="admin-account-list">
+      @for (account of adminAccounts; track account.email) {
+        <article class="admin-account-row">
+          <mat-icon>verified_user</mat-icon>
+          <div>
+            <strong>{{ account.name }}</strong>
+            <span>{{ account.email }}</span>
+          </div>
+        </article>
+      }
+    </div>
+    <p class="admin-account-note">
+      L’accès est accordé uniquement après connexion Firebase et vérification de l’adresse courriel.
+    </p>
+  </section>
+
+  @if (community.demoMode) {
+    <section class="admin-section sync-section">
+      <div>
+        <p class="eyebrow">Développement seulement</p>
+        <h2>Synchroniser les données de démonstration</h2>
+        <p>Cette action n’est offerte qu’avec le serveur local de développement.</p>
+      </div>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="!community.isAdmin() || community.loading()"
+        (click)="syncFirestore()"
+      >
+        <mat-icon>cloud_upload</mat-icon>
+        {{ community.loading() ? 'Synchronisation…' : 'Synchroniser avec Firestore' }}
+      </button>
+    </section>
+  }
+
+  <section class="admin-section">
+    <div class="section-heading">
+      <div><p class="eyebrow">À traiter</p><h2>Gestion des propositions</h2></div>
+      <span>{{ community.proposals().length }} proposition(s)</span>
+    </div>
+
+    <div class="admin-list">
+      @for (proposal of community.proposals(); track proposal.id) {
+        <article class="admin-row proposal-admin-row">
+          <div>
+            <strong>{{ proposal.title }}</strong>
+            <p>{{ proposal.summary }}</p>
+            <small>{{ proposal.authorName }} · {{ proposal.interestCount }} candidature(s)</small>
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Statut</mat-label>
+            <mat-select
+              [value]="proposal.status"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="setProposalStatus(proposal.id, $event.value)"
+            >
+              @for (status of proposalStatuses; track status) {
+                <mat-option [value]="status">{{ status }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!community.isAdmin() || !canConvertProposal(proposal.status)"
+            (click)="convertProposal(proposal.id)"
+          >
+            <mat-icon>rocket_launch</mat-icon>
+            Créer le projet
+          </button>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-heading">
+      <div><p class="eyebrow">Recrutement</p><h2>Candidatures aux propositions</h2></div>
+      <span>{{ community.participationRequests().length }} candidature(s)</span>
+    </div>
+
+    <div class="application-admin-list">
+      @for (request of community.participationRequests(); track request.id) {
+        <article class="application-admin-row">
+          <div>
+            <strong>{{ request.memberName }}</strong>
+            <p>{{ request.desiredRole }}</p>
+            @if (request.message) {
+              <small>{{ request.message }}</small>
+            }
+          </div>
+          <div class="application-proposal">
+            <span>Proposition</span>
+            <strong>{{ community.proposalById(request.proposalId)?.title ?? request.proposalId }}</strong>
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Décision</mat-label>
+            <mat-select
+              [value]="request.status"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="setParticipationStatus(request.id, $event.value)"
+            >
+              @for (status of participationStatuses; track status) {
+                <mat-option [value]="status">{{ status }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </article>
+      } @empty {
+        <p class="empty-state">Aucune candidature n’est enregistrée.</p>
+      }
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-heading">
+      <div><p class="eyebrow">Organisation</p><h2>Gestion des projets et des équipes</h2></div>
+      <div class="section-actions">
+        <span>{{ community.projects().length }} projet(s)</span>
+        <a mat-flat-button routerLink="/admin/projets/nouveau">
+          <mat-icon>add</mat-icon>
+          Nouveau projet
+        </a>
+      </div>
+    </div>
+
+    <div class="team-admin-list">
+      @for (project of community.projects(); track project.id) {
+        <article class="team-admin-row">
+          <div>
+            <strong>{{ project.name }}</strong>
+            <p>{{ project.summary }}</p>
+            <small>{{ project.teamSize }} membre(s) dans l’équipe</small>
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Responsable</mat-label>
+            <mat-select
+              [value]="project.leadMemberId"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="setProjectLead(project.id, $event.value)"
+            >
+              @for (member of community.members(); track member.id) {
+                <mat-option [value]="member.id">{{ member.displayName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Membres de l’équipe</mat-label>
+            <mat-select
+              multiple
+              [value]="project.teamMemberIds"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="setProjectMembers(project.id, $event.value)"
+            >
+              @for (member of community.members(); track member.id) {
+                <mat-option [value]="member.id">{{ member.displayName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <a mat-stroked-button [routerLink]="['/admin/projets', project.id]">
+            <mat-icon>edit</mat-icon>
+            Modifier
+          </a>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="admin-section home-editor">
+    <div class="section-heading">
+      <div><p class="eyebrow">Contenu public</p><h2>Gestion de la page d’accueil</h2></div>
+    </div>
+
+    <form class="form-grid" (submit)="$event.preventDefault(); saveHome()">
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Titre principal</mat-label>
+        <input matInput [value]="homeTitle()" (input)="setHomeField('homeTitle', $any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Sous-titre</mat-label>
+        <input matInput [value]="homeSubtitle()" (input)="setHomeField('homeSubtitle', $any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Introduction</mat-label>
+        <textarea matInput rows="4" [value]="homeIntro()" (input)="setHomeField('homeIntro', $any($event.target).value)"></textarea>
+      </mat-form-field>
+      <div class="form-actions full">
+        <button mat-flat-button type="submit" [disabled]="!community.isAdmin() || savingHome()">
+          <mat-icon>save</mat-icon>{{ savingHome() ? 'Enregistrement…' : 'Enregistrer l’accueil' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-heading">
+      <div><p class="eyebrow">Produit</p><h2>État des nouvelles fonctionnalités</h2></div>
+      <a mat-button routerLink="/evolutions">Voir la page publique</a>
+    </div>
+
+    <div class="feature-admin-list">
+      @for (feature of community.features(); track feature.id) {
+        <article class="feature-admin-row">
+          <div class="feature-copy">
+            <strong>{{ feature.title }}</strong>
+            <p>{{ feature.description }}</p>
+            <mat-progress-bar mode="determinate" [value]="feature.progress" />
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Statut</mat-label>
+            <mat-select
+              [value]="feature.status"
+              [disabled]="!community.isAdmin()"
+              (selectionChange)="setFeatureStatus(feature.id, $event.value)"
+            >
+              @for (status of featureStatuses; track status) {
+                <mat-option [value]="status">{{ status }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Progression</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              max="100"
+              [value]="feature.progress"
+              [disabled]="!community.isAdmin()"
+              (change)="setFeatureProgress(feature.id, $any($event.target).value)"
+            />
+          </mat-form-field>
+          <mat-slide-toggle
+            [checked]="feature.isPublic"
+            [disabled]="!community.isAdmin()"
+            (change)="setFeaturePublic(feature.id, $event.checked)"
+          >Public</mat-slide-toggle>
+        </article>
+      }
+    </div>
+  </section>
+
+    @if (community.saveMessage()) {
+      <p class="admin-feedback">{{ community.saveMessage() }}</p>
+    }
+  }
+</section>

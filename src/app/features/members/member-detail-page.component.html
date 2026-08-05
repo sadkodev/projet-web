@@ -1,0 +1,99 @@
+<section class="page-band page-section member-detail-page">
+  @if (member(); as item) {
+    <a class="back-link" routerLink="/membres">
+      <mat-icon>arrow_back</mat-icon>
+      Tous les membres
+    </a>
+
+    <header class="member-hero">
+      <div class="member-avatar">{{ item.displayName.charAt(0) }}</div>
+      <div>
+        <p class="eyebrow">Membre de la communauté</p>
+        <h1>{{ item.displayName }}</h1>
+        <p class="headline">{{ item.headline }}</p>
+        <div class="member-meta">
+          <span><mat-icon>location_on</mat-icon>{{ item.region }}</span>
+          <app-status-pill
+            [label]="item.availability"
+            [tone]="availabilityTone(item.availability)"
+          />
+        </div>
+      </div>
+    </header>
+
+    <div class="member-detail-grid">
+      <article class="content-card bio-card">
+        <h2>Présentation</h2>
+        <p>{{ item.bio }}</p>
+
+        @if (item.linkedinUrl || item.githubUrl || item.websiteUrl) {
+          <div class="profile-links">
+            @if (item.linkedinUrl) {
+              <a mat-stroked-button [href]="item.linkedinUrl" target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+            }
+            @if (item.githubUrl) {
+              <a mat-stroked-button [href]="item.githubUrl" target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+            }
+            @if (item.websiteUrl) {
+              <a mat-stroked-button [href]="item.websiteUrl" target="_blank" rel="noreferrer">
+                Site Web
+              </a>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="content-card">
+        <h2>Compétences</h2>
+        <div class="chip-row">
+          @for (skill of item.skills; track skill) {
+            <span class="tag">{{ skill }}</span>
+          } @empty {
+            <p>Aucune compétence publique indiquée.</p>
+          }
+        </div>
+      </article>
+
+      <article class="content-card">
+        <h2>Technologies</h2>
+        <div class="chip-row">
+          @for (technology of item.technologies; track technology) {
+            <span class="tag">{{ technology }}</span>
+          } @empty {
+            <p>Aucune technologie publique indiquée.</p>
+          }
+        </div>
+      </article>
+    </div>
+
+    <section class="page-section member-projects">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Réalisations et collaborations</p>
+          <h2>Projets associés</h2>
+        </div>
+      </div>
+      <div class="card-grid">
+        @for (project of projects(); track project.id) {
+          <article class="content-card">
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.summary }}</p>
+            <a mat-button [routerLink]="['/projets', project.slug]">Voir le projet</a>
+          </article>
+        } @empty {
+          <p class="empty-state">Aucun projet public n’est encore associé à ce profil.</p>
+        }
+      </div>
+    </section>
+  } @else {
+    <div class="empty-state">
+      <h1>Membre introuvable</h1>
+      <p>Ce profil n’existe pas ou n’est plus public.</p>
+      <a mat-button routerLink="/membres">Retour aux membres</a>
+    </div>
+  }
+</section>

@@ -1,0 +1,114 @@
+<section class="auth-layout page-band">
+  <mat-card class="auth-summary">
+    <mat-card-header>
+      <div mat-card-avatar class="auth-avatar"><mat-icon>groups</mat-icon></div>
+      <mat-card-title>Rejoindre Développeur Québec</mat-card-title>
+      <mat-card-subtitle>Un profil pour collaborer et présenter vos projets</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>
+        La connexion permet de créer un profil, soumettre une proposition, accepter la charte et
+        participer à la formation des équipes.
+      </p>
+      <div class="benefits">
+        <span><mat-icon>badge</mat-icon> Présenter vos compétences</span>
+        <span><mat-icon>lightbulb</mat-icon> Proposer des projets</span>
+        <span><mat-icon>group_add</mat-icon> Rejoindre une équipe</span>
+      </div>
+      <mat-chip-set class="auth-status">
+        <mat-chip disabled>{{ firebase.statusLabel() }}</mat-chip>
+        <mat-chip disabled>{{ auth.isSignedIn() ? 'Session active' : 'Aucune session' }}</mat-chip>
+      </mat-chip-set>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>{{ auth.isSignedIn() ? 'Session courante' : isCreatingAccount() ? 'Créer un compte' : 'Connexion' }}</mat-card-title>
+      <mat-card-subtitle>{{ auth.isFirebaseAuthReady ? 'Firebase Authentication' : demoMode ? 'Mode local de développement' : 'Service indisponible' }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (auth.authState() === 'loading') { <mat-progress-bar mode="indeterminate" /> }
+
+      @if (auth.isSignedIn()) {
+        <div class="current-user">
+          <mat-icon>{{ auth.currentUser()?.isAnonymous ? 'person_pin' : 'verified_user' }}</mat-icon>
+          <div><strong>{{ auth.accountLabel() }}</strong><span>{{ auth.sessionLabel() }}</span></div>
+        </div>
+        <div class="signed-in-actions">
+          <a mat-flat-button routerLink="/profil"><mat-icon>badge</mat-icon> Compléter mon profil</a>
+          @if (auth.isAdmin()) {
+            <a mat-stroked-button routerLink="/admin"><mat-icon>admin_panel_settings</mat-icon> Administration</a>
+          }
+          <button type="button" mat-stroked-button (click)="signOut()"><mat-icon>logout</mat-icon> Déconnexion</button>
+        </div>
+
+        @if (!auth.currentUser()?.isAnonymous && !auth.currentUser()?.isEmailVerified) {
+          <div class="verification-panel">
+            <mat-icon>mark_email_unread</mat-icon>
+            <div>
+              <strong>Adresse courriel non vérifiée</strong>
+              <p>La vérification est obligatoire pour obtenir un accès administrateur.</p>
+            </div>
+            <div class="verification-actions">
+              <button type="button" mat-stroked-button (click)="sendVerificationEmail()">
+                Renvoyer le courriel
+              </button>
+              <button type="button" mat-flat-button (click)="refreshVerification()">
+                J’ai vérifié mon adresse
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (auth.verificationMessage()) {
+          <p class="auth-success">{{ auth.verificationMessage() }}</p>
+        }
+        @if (auth.authError()) {
+          <p class="auth-error">{{ auth.authError() }}</p>
+        }
+      } @else {
+        <button
+          type="button"
+          mat-flat-button
+          class="google-button"
+          [disabled]="auth.authState() === 'loading' || !auth.isFirebaseAuthReady"
+          (click)="signInWithGoogle()"
+        >
+          <mat-icon>account_circle</mat-icon> Continuer avec Google
+        </button>
+
+        <div class="divider"><span>ou</span></div>
+
+        <form class="auth-form" (submit)="$event.preventDefault(); submitAuth()">
+          <mat-form-field appearance="outline">
+            <mat-label>Courriel</mat-label>
+            <input matInput type="email" autocomplete="email" [value]="emailInput()" (input)="updateEmail($any($event.target).value)" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput type="password" autocomplete="current-password" [value]="passwordInput()" (input)="updatePassword($any($event.target).value)" required />
+          </mat-form-field>
+          <button type="submit" mat-flat-button [disabled]="auth.authState() === 'loading' || (!auth.isFirebaseAuthReady && !demoMode)">
+            <mat-icon>{{ isCreatingAccount() ? 'person_add' : 'login' }}</mat-icon>
+            {{ isCreatingAccount() ? 'Créer le compte' : 'Se connecter' }}
+          </button>
+          <button type="button" mat-button (click)="toggleAuthMode()">
+            {{ isCreatingAccount() ? 'J’ai déjà un compte' : 'Créer un compte avec mon courriel' }}
+          </button>
+        </form>
+
+        @if (!auth.isFirebaseAuthReady && !demoMode) {
+          <p class="auth-error">Firebase Authentication est indisponible. La connexion locale est désactivée en production.</p>
+        }
+        @if (!auth.isFirebaseAuthReady && demoMode) {
+          <button type="button" mat-stroked-button class="demo-button" (click)="signInAnonymouslyForTests()">
+            <mat-icon>science</mat-icon> Essayer localement
+          </button>
+        }
+        @if (auth.verificationMessage()) { <p class="auth-success">{{ auth.verificationMessage() }}</p> }
+        @if (auth.authError()) { <p class="auth-error">{{ auth.authError() }}</p> }
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

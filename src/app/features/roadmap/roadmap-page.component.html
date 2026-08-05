@@ -1,0 +1,31 @@
+<section class="page-band page-section">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Feuille de route</p>
+      <h1>Évolution de la plateforme</h1>
+      <p>Les fonctions de l’application sont séparées des projets proposés par les membres.</p>
+    </div>
+  </div>
+
+  <div class="roadmap-list">
+    @for (feature of community.publicFeatures(); track feature.id) {
+      <article class="content-card roadmap-item">
+        <div class="roadmap-copy">
+          <div class="card-topline">
+            <app-status-pill
+              [label]="feature.status"
+              [tone]="community.featureTone(feature.status)"
+            />
+            <span class="tag">Priorité {{ feature.priority }}</span>
+          </div>
+          <h2>{{ feature.title }}</h2>
+          <p>{{ feature.description }}</p>
+        </div>
+        <div class="roadmap-progress">
+          <strong>{{ feature.progress }} %</strong>
+          <div class="progress-track"><span [style.width.%]="feature.progress"></span></div>
+        </div>
+      </article>
+    }
+  </div>
+</section>

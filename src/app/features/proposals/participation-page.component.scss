@@ -1,0 +1,50 @@
+.participation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(420px, 1.2fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.participation-summary h1 {
+  margin-bottom: 0.7rem;
+}
+
+.participation-summary .lead {
+  color: var(--app-muted);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.proposal-context {
+  margin-top: 1rem;
+}
+
+.proposal-context strong {
+  display: block;
+  margin-bottom: 0.55rem;
+}
+
+.proposal-context .chip-row + strong {
+  margin-top: 1rem;
+}
+
+.participation-state {
+  justify-items: start;
+}
+
+.participation-state > mat-icon {
+  width: 46px;
+  height: 46px;
+  color: var(--app-primary);
+  font-size: 46px;
+}
+
+.participation-state h2 {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .participation-layout {
+    grid-template-columns: 1fr;
+  }
+}

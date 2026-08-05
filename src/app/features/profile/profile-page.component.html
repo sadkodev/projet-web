@@ -1,0 +1,91 @@
+<section class="page-band page-section profile-page">
+  @if (!auth.isSignedIn()) {
+    <div class="empty-state signed-out">
+      <mat-icon>person_off</mat-icon>
+      <h1>Connectez-vous pour créer votre profil</h1>
+      <p>Votre profil permet aux autres membres de comprendre vos compétences et vos disponibilités.</p>
+      <a mat-flat-button routerLink="/connexion">Connexion</a>
+    </div>
+  } @else {
+    <header class="profile-header">
+      <div>
+        <p class="eyebrow">Espace membre</p>
+        <h1>Mon profil</h1>
+        <p>Contrôlez les informations visibles dans le répertoire de la communauté.</p>
+      </div>
+      <aside>
+        <app-status-pill
+          [label]="firebase.statusLabel()"
+          [tone]="firebase.ready() ? 'good' : community.demoMode ? 'warning' : 'danger'"
+        />
+        <strong>{{ auth.accountLabel() }}</strong>
+        <span>{{ auth.providerLabel() }}</span>
+      </aside>
+    </header>
+
+    <form class="content-card form-grid profile-form" (submit)="$event.preventDefault(); save()">
+      <mat-form-field appearance="outline">
+        <mat-label>Nom public</mat-label>
+        <input matInput [value]="displayName()" (input)="setText('displayName', $any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Région</mat-label>
+        <input matInput [value]="region()" (input)="setText('region', $any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Titre professionnel</mat-label>
+        <input matInput [value]="headline()" (input)="setText('headline', $any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Présentation</mat-label>
+        <textarea matInput rows="4" [value]="bio()" (input)="setText('bio', $any($event.target).value)"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Compétences</mat-label>
+        <input matInput [value]="skills()" (input)="setText('skills', $any($event.target).value)" />
+        <mat-hint>Séparées par des virgules</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Technologies</mat-label>
+        <input matInput [value]="technologies()" (input)="setText('technologies', $any($event.target).value)" />
+        <mat-hint>Séparées par des virgules</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Disponibilité</mat-label>
+        <mat-select [value]="availability()" (selectionChange)="setAvailability($event.value)">
+          <mat-option value="disponible">Disponible</mat-option>
+          <mat-option value="occasionnel">Occasionnellement</mat-option>
+          <mat-option value="indisponible">Indisponible</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="visibility-control">
+        <mat-slide-toggle [checked]="isVisible()" (change)="setVisible($event.checked)">
+          Profil visible publiquement
+        </mat-slide-toggle>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>LinkedIn</mat-label>
+        <input matInput [value]="linkedinUrl()" (input)="setText('linkedinUrl', $any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>GitHub</mat-label>
+        <input matInput [value]="githubUrl()" (input)="setText('githubUrl', $any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Site web</mat-label>
+        <input matInput [value]="websiteUrl()" (input)="setText('websiteUrl', $any($event.target).value)" />
+      </mat-form-field>
+
+      @if (community.saveMessage()) {
+        <p class="save-message full">{{ community.saveMessage() }}</p>
+      }
+
+      <div class="profile-actions full">
+        <button mat-button type="button" (click)="signOut()"><mat-icon>logout</mat-icon> Déconnexion</button>
+        <button mat-flat-button type="submit" [disabled]="saving()">
+          <mat-icon>save</mat-icon>{{ saving() ? 'Enregistrement…' : 'Enregistrer le profil' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

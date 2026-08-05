@@ -1,0 +1,39 @@
+.project-filters {
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  max-width: 100%;
+  border-radius: 999px;
+}
+
+.project-grid {
+  margin-top: 1rem;
+}
+
+.project-card {
+  grid-template-rows: auto auto auto 1fr auto auto auto;
+}
+
+.project-card .summary {
+  color: var(--app-text);
+  font-weight: 800;
+}
+
+.project-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  color: var(--app-muted);
+  font-size: 0.86rem;
+}
+
+.project-numbers span {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.project-numbers mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}

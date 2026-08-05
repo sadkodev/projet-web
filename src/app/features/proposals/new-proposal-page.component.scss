@@ -1,0 +1,71 @@
+.back-link {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  color: var(--app-primary);
+  font-weight: 800;
+}
+
+.form-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.6fr) minmax(0, 1.4fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.form-layout > div:first-child {
+  position: sticky;
+  top: 92px;
+  padding: 1.3rem;
+}
+
+.form-layout h1 {
+  margin: 0.35rem 0;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  letter-spacing: -0.045em;
+}
+
+.form-layout > div:first-child p {
+  color: var(--app-muted);
+  line-height: 1.6;
+}
+
+.info-banner {
+  margin-top: 1rem;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--app-rose) 30%, transparent);
+  border-radius: 12px;
+  color: var(--app-rose);
+  background: color-mix(in srgb, var(--app-rose) 8%, transparent);
+  font-weight: 800;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.7rem;
+}
+
+.form-actions button {
+  border-radius: 999px;
+}
+
+@media (max-width: 820px) {
+  .form-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .form-layout > div:first-child {
+    position: static;
+  }
+}
+
+.proposal-status {
+  display: grid;
+  gap: 0.5rem;
+}

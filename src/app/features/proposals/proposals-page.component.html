@@ -1,0 +1,60 @@
+<section class="page-band page-section">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Idées et recrutement</p>
+      <h1>Propositions de projets</h1>
+      <p>Une proposition passe par l’analyse, le recrutement et la formation d’une équipe.</p>
+    </div>
+    <a mat-flat-button routerLink="/propositions/nouvelle"><mat-icon>add</mat-icon> Nouvelle proposition</a>
+  </div>
+
+  <section class="workflow">
+    <div><span>1</span><strong>Soumettre</strong><small>Décrire le problème et le public visé.</small></div>
+    <div><span>2</span><strong>Analyser</strong><small>Clarifier la portée, les risques et le modèle.</small></div>
+    <div><span>3</span><strong>Recruter</strong><small>Identifier les rôles et les compétences manquantes.</small></div>
+    <div><span>4</span><strong>Démarrer</strong><small>Transformer l’idée en projet officiel.</small></div>
+  </section>
+
+  <div class="proposal-grid">
+    @for (proposal of community.publicProposals(); track proposal.id) {
+      <article class="content-card proposal-card">
+        <div class="card-topline">
+          <app-status-pill [label]="proposal.status" tone="warning" />
+          <span class="tag">{{ proposal.projectType }}</span>
+        </div>
+        <h2>{{ proposal.title }}</h2>
+        <p class="summary">{{ proposal.summary }}</p>
+        <div class="detail-block">
+          <strong>Problème</strong>
+          <p>{{ proposal.problem }}</p>
+        </div>
+        <div class="detail-block">
+          <strong>Public</strong>
+          <p>{{ proposal.audience }}</p>
+        </div>
+        <div class="chip-row">
+          @for (skill of proposal.skillsNeeded; track skill) { <span class="tag">{{ skill }}</span> }
+        </div>
+        <div class="proposal-footer">
+          <span><mat-icon>person</mat-icon>{{ proposal.authorName }}</span>
+          <span><mat-icon>group_add</mat-icon>{{ proposal.interestCount }} intéressé(s)</span>
+        </div>
+        @if (community.participationForCurrentUser(proposal.id); as request) {
+          <div class="application-state">
+            <app-status-pill [label]="request.status" tone="info" />
+            <span>Votre candidature est enregistrée.</span>
+          </div>
+        } @else if (canReceiveApplications(proposal.status)) {
+          <a mat-stroked-button [routerLink]="['/propositions', proposal.id, 'participer']">
+            <mat-icon>volunteer_activism</mat-icon>
+            {{ auth.isSignedIn() ? 'Présenter ma candidature' : 'Se connecter pour participer' }}
+          </a>
+        } @else {
+          <span class="closed-label">Cette proposition ne reçoit plus de candidatures.</span>
+        }
+      </article>
+    } @empty {
+      <p class="empty-state">Aucune proposition n’est actuellement ouverte au recrutement.</p>
+    }
+  </div>
+</section>

@@ -1,0 +1,57 @@
+<section class="page-band page-section">
+  <header class="community-hero">
+    <div>
+      <p class="eyebrow">La communauté</p>
+      <h1>Créer plus facilement, sans travailler chacun dans notre coin.</h1>
+      <p>
+        Développeur Québec met en relation des personnes qui conçoivent des logiciels, des données,
+        des produits numériques et des expériences technologiques utiles ici.
+      </p>
+      <div class="hero-actions">
+        <a mat-flat-button routerLink="/connexion"><mat-icon>person_add</mat-icon> Rejoindre</a>
+        <a mat-stroked-button routerLink="/projets"><mat-icon>rocket_launch</mat-icon> Voir les projets</a>
+      </div>
+    </div>
+    <aside>
+      <strong>Notre objectif</strong>
+      <p>
+        Faire émerger des collaborations structurées, visibles et durables entre développeuses,
+        développeurs, designers, spécialistes des données et responsables de produit du Québec.
+      </p>
+    </aside>
+  </header>
+
+  <section class="page-section">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Nos repères</p>
+        <h2>Une communauté ouverte, mais pas désorganisée</h2>
+      </div>
+    </div>
+    <div class="card-grid">
+      @for (value of values; track value.title) {
+        <article class="content-card value-card">
+          <mat-icon>{{ value.icon }}</mat-icon>
+          <h3>{{ value.title }}</h3>
+          <p>{{ value.text }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="page-section process-section">
+    <div>
+      <p class="eyebrow">Fonctionnement</p>
+      <h2>De l’idée au projet</h2>
+      <p class="muted">
+        Une proposition n’est pas automatiquement un projet officiel. Elle doit d’abord être
+        comprise, cadrée et soutenue par une équipe capable de la faire avancer.
+      </p>
+    </div>
+    <ol>
+      @for (step of steps; track step; let index = $index) {
+        <li><span>{{ index + 1 }}</span><p>{{ step }}</p></li>
+      }
+    </ol>
+  </section>
+</section>

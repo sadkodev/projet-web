@@ -1,0 +1,132 @@
+<section class="page-band page-section home-page">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Communauté technologique québécoise</p>
+      <h1>{{ community.homepage().title }}</h1>
+      <p class="lead">{{ community.homepage().subtitle }}</p>
+      <p>{{ community.homepage().intro }}</p>
+
+      <div class="hero-actions">
+        <a mat-flat-button [routerLink]="community.homepage().primaryCtaUrl">
+          <mat-icon>lightbulb</mat-icon>
+          {{ community.homepage().primaryCtaLabel }}
+        </a>
+        <a mat-stroked-button [routerLink]="community.homepage().secondaryCtaUrl">
+          <mat-icon>rocket_launch</mat-icon>
+          {{ community.homepage().secondaryCtaLabel }}
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-panel" aria-label="Aperçu de la communauté">
+      <div class="hero-stat">
+        <strong>{{ community.stats().members }}</strong>
+        <span>membres présentés</span>
+      </div>
+      <div class="hero-stat">
+        <strong>{{ community.stats().activeProjects }}</strong>
+        <span>projets actifs</span>
+      </div>
+      <div class="hero-stat">
+        <strong>{{ community.stats().openProposals }}</strong>
+        <span>propositions ouvertes</span>
+      </div>
+      <div class="source-line">
+        <mat-icon>
+          {{ community.dataSource() === 'firestore' ? 'cloud_done' : community.dataSource() === 'demo' ? 'science' : 'cloud_off' }}
+        </mat-icon>
+        {{ community.dataSource() === 'firestore' ? 'Données Firebase' : community.dataSource() === 'demo' ? 'Mode local de développement' : 'Firebase temporairement indisponible' }}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Projets en vedette</p>
+        <h2>Ce que la communauté construit</h2>
+        <p>Des projets concrets, avec un responsable, un état clair et des besoins visibles.</p>
+      </div>
+      <a mat-button routerLink="/projets">Voir tous les projets <mat-icon>arrow_forward</mat-icon></a>
+    </div>
+
+    <div class="card-grid">
+      @for (project of community.featuredProjects(); track project.id) {
+        <article class="content-card project-card">
+          <div class="card-topline">
+            <app-status-pill [label]="project.status" tone="info" />
+            <span class="tag">{{ project.type }}</span>
+          </div>
+          <h3>{{ project.name }}</h3>
+          <p>{{ project.summary }}</p>
+          <div class="chip-row">
+            @for (technology of project.technologies; track technology) {
+              <span class="tag">{{ technology }}</span>
+            }
+          </div>
+          <div class="meta-row">
+            <mat-icon>group</mat-icon>
+            {{ project.teamSize }} membre(s) · {{ project.needs.length }} besoin(s)
+          </div>
+          <div class="card-actions">
+            <a mat-stroked-button [routerLink]="['/projets', project.slug]">Voir le projet</a>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty-state">Aucun projet public n’est encore disponible.</p>
+      }
+    </div>
+  </section>
+
+  <section class="page-section split-section">
+    <div>
+      <div class="page-heading compact">
+        <div>
+          <p class="eyebrow">Appel à contribution</p>
+          <h2>Propositions qui cherchent une équipe</h2>
+        </div>
+      </div>
+
+      <div class="proposal-list">
+        @for (proposal of community.publicProposals().slice(0, 3); track proposal.id) {
+          <article class="proposal-row">
+            <div>
+              <strong>{{ proposal.title }}</strong>
+              <p>{{ proposal.summary }}</p>
+            </div>
+            <div class="proposal-meta">
+              <app-status-pill [label]="proposal.status" tone="warning" />
+              <span>{{ proposal.interestCount }} intéressé(s)</span>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-state">Aucune proposition publique ne cherche actuellement une équipe.</p>
+        }
+      </div>
+
+      <div class="inline-actions">
+        <a mat-stroked-button routerLink="/propositions">Voir les propositions</a>
+        <a mat-flat-button routerLink="/propositions/nouvelle">Soumettre une idée</a>
+      </div>
+    </div>
+
+    <aside class="roadmap-preview content-card">
+      <p class="eyebrow">Évolution de la plateforme</p>
+      <h2>Ce qui est en cours</h2>
+      @for (feature of community.publicFeatures().slice(0, 3); track feature.id) {
+        <div class="feature-preview">
+          <div>
+            <strong>{{ feature.title }}</strong>
+            <span>{{ feature.progress }} %</span>
+          </div>
+          <div class="progress-track"><span [style.width.%]="feature.progress"></span></div>
+          <app-status-pill
+            [label]="feature.status"
+            [tone]="community.featureTone(feature.status)"
+          />
+        </div>
+      }
+      <a mat-button routerLink="/evolutions">Consulter la feuille de route</a>
+    </aside>
+  </section>
+</section>

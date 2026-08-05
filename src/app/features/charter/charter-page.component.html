@@ -1,0 +1,49 @@
+<section class="page-band page-section charter-page">
+  <header class="charter-header">
+    <div>
+      <p class="eyebrow">Version {{ version }}</p>
+      <h1>Charte de la communauté</h1>
+      <p>
+        Cette charte protège les membres, les projets et la crédibilité de la communauté. Elle ne
+        remplace pas une entente contractuelle quand un projet devient commercial.
+      </p>
+    </div>
+    <aside>
+      @if (community.hasAcceptedCharter()) {
+        <app-status-pill label="Charte acceptée" tone="good" />
+      } @else if (auth.isSignedIn()) {
+        <app-status-pill label="Acceptation requise" tone="warning" />
+        <button mat-flat-button type="button" [disabled]="saving()" (click)="accept()">
+          <mat-icon>verified</mat-icon>
+          {{ saving() ? 'Enregistrement…' : 'J’accepte la charte' }}
+        </button>
+      } @else {
+        <app-status-pill label="Non connecté" tone="neutral" />
+        <a mat-flat-button routerLink="/connexion"><mat-icon>login</mat-icon> Se connecter</a>
+      }
+    </aside>
+  </header>
+
+  @if (acceptanceRequired && !community.hasAcceptedCharter()) {
+    <div class="info-banner acceptance-required">
+      <strong>Acceptation nécessaire</strong><br />
+      Vous devez accepter la version actuelle de la charte avant de proposer un projet ou de
+      présenter votre candidature.
+    </div>
+  }
+
+  <div class="charter-grid">
+    @for (section of sections; track section.title; let index = $index) {
+      <article class="content-card">
+        <span class="section-number">{{ index + 1 }}</span>
+        <h2>{{ section.title }}</h2>
+        <p>{{ section.text }}</p>
+      </article>
+    }
+  </div>
+
+  <div class="info-banner final-note">
+    <strong>À préciser pour chaque projet :</strong> la licence, les responsables, le partage des
+    revenus éventuels, l’hébergement, la conservation des données et la procédure de départ d’un membre.
+  </div>
+</section>
