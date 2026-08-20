@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Build & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        node-version: ['20', '22']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v6.2.0
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node ${{ matrix.node-version }}
+        uses: actions/setup-node@1e60f628b956f064a31a57c3f8576f7d57d4f7e2 # v7.0.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Générer environment.ts (placeholders CI)
+        env:
+          APP_PRODUCTION: 'false'
+          FIREBASE_API_KEY: ${{ secrets.CI_FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: dev-quebec.firebaseapp.com
+          FIREBASE_PROJECT_ID: dev-quebec
+          FIREBASE_STORAGE_BUCKET: dev-quebec.firebasestorage.app
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.CI_FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ secrets.CI_FIREBASE_APP_ID }}
+        run: |
+          {
+            echo "APP_PRODUCTION=${APP_PRODUCTION}"
+            echo "FIREBASE_API_KEY=${FIREBASE_API_KEY}"
+            echo "FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN}"
+            echo "FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}"
+            echo "FIREBASE_STORAGE_BUCKET=${FIREBASE_STORAGE_BUCKET}"
+            echo "FIREBASE_MESSAGING_SENDER_ID=${FIREBASE_MESSAGING_SENDER_ID}"
+            echo "FIREBASE_APP_ID=${FIREBASE_APP_ID}"
+          } > .env
+          npm run sync-env
+
+      - name: Cache build Angular
+        uses: actions/cache@v5
+        with:
+          path: .angular/cache
+          key: angular-${{ runner.os }}-node${{ matrix.node-version }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            angular-${{ runner.os }}-node${{ matrix.node-version }}-
+
+      - name: Build production
+        run: npm run build:prod
+
+      - name: Tests unitaires
+        run: npm test -- --watch=false
+
+      - name: Upload artefact de build
+        if: github.event_name == 'push' && matrix.node-version == '22'
+        uses: actions/upload-artifact@v6
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/dev-quebec/browser
+          retention-days: 7
+
+  security:
+    name: Audit sécurité
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      security-events: write   # pour uploader les résultats à GitHub Security
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v6.2.0
+
+      - name: Détection de secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Audit npm
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
+  deploy:
+    name: Déploiement Firebase Hosting
+    needs: [build-and-test, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write       # OIDC pour Workload Identity Federation
+      deployments: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v6.2.0
+
+      - name: Setup Node
+        uses: actions/setup-node@1e60f628b956f064a31a57c3f8576f7d57d4f7e2 # v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Installer
+        run: npm ci
+
+      - name: Authentification OIDC Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.FIREBASE_DEPLOY_SA }}
+
+      - name: Setup gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Config Firebase (depuis secrets)
+        env:
+          APP_PRODUCTION: 'true'
+          FIREBASE_API_KEY: ${{ secrets.PROD_FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: dev-quebec.firebaseapp.com
+          FIREBASE_PROJECT_ID: dev-quebec
+          FIREBASE_STORAGE_BUCKET: dev-quebec.firebasestorage.app
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PROD_FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ secrets.PROD_FIREBASE_APP_ID }}
+          FIREBASE_MEASUREMENT_ID: ${{ secrets.PROD_FIREBASE_MEASUREMENT_ID }}
+        run: |
+          {
+            echo "APP_PRODUCTION=${APP_PRODUCTION}"
+            echo "FIREBASE_API_KEY=${FIREBASE_API_KEY}"
+            echo "FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN}"
+            echo "FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}"
+            echo "FIREBASE_STORAGE_BUCKET=${FIREBASE_STORAGE_BUCKET}"
+            echo "FIREBASE_MESSAGING_SENDER_ID=${FIREBASE_MESSAGING_SENDER_ID}"
+            echo "FIREBASE_APP_ID=${FIREBASE_APP_ID}"
+            echo "FIREBASE_MEASUREMENT_ID=${FIREBASE_MEASUREMENT_ID}"
+          } > .env
+          npm run sync-env
+
+      - name: Build production
+        run: npm run build:prod
+
+      - name: Déployer sur Firebase Hosting
+        run: npx firebase-tools deploy --only hosting --project dev-quebec
