@@ -9,6 +9,9 @@
 /.vscode
 /.idea
 
+#dev
+.dev
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
@@ -30,3 +33,10 @@ Thumbs.db
 /coverage
 /out-tsc
 *.zip
+
+# Secrets — ne jamais committer les valeurs réelles.
+# environment.ts est généré par `npm run sync-env` à partir de .env.
+.env
+.env.local
+.env.*.local
+src/environments/environment.ts

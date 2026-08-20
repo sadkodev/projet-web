@@ -1,14 +1,15 @@
 {
   "name": "dev-quebec",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "build:prod": "ng build --configuration production",
+    "sync-env": "node scripts/sync-env.mjs",
+    "start": "npm run sync-env && ng serve",
+    "build": "npm run sync-env && ng build",
+    "build:prod": "npm run sync-env && ng build --configuration production",
     "deploy": "npm run build:prod && npx firebase-tools deploy --only firestore:rules,firestore:indexes,hosting",
     "deploy:hosting": "npm run build:prod && npx firebase-tools deploy --only hosting",
-    "watch": "ng build --watch --configuration development",
+    "watch": "npm run sync-env && ng build --watch --configuration development",
     "test": "ng test"
   },
   "private": true,

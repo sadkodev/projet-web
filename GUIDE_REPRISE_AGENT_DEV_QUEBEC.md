@@ -2,11 +2,12 @@
 
 ## État livré
 
-Version fonctionnelle : `0.6.0`.
+Version fonctionnelle : `0.6.2`.
 
 - Angular 21 standalone.
 - Firebase 12.
 - Projet Firebase : `dev-quebec`.
+- Configuration Firebase via `.env` (ignoré par git) ; `src/environments/environment.ts` est généré par `npm run sync-env` et n'est pas committé.
 - Dossier local attendu : `C:\Users\malri\dev-quebec`.
 - Administrateurs autorisés : Philippe Malric, Jean-Michael Roberge et Kristian Kastillo, avec adresse vérifiée.
 - Les routes d’administration sont protégées par gardes Angular et par les règles Firestore.
